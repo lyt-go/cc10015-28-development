@@ -93,6 +93,19 @@ def module_snapshot(module: str) -> dict[str, Any]:
         cross["synced_from_bio"] = from_bio
         cross["bio_source"] = from_bio
         cross["sediment_source"] = sum(1 for r in store.rows("sample_registry") if r.get("样品类型") == "沉积物")
+        delivery_items = store.rows("sample_delivery_item")
+        cross["sealed_packages"] = len(store.rows("sample_delivery_package"))
+        cross["dispatched_pieces"] = sum(1 for r in delivery_items if r.get("交割件号"))
+        cross["received_pieces"] = sum(1 for r in delivery_items if r.get("状态") == "已签收")
+        cross["returned_pieces"] = sum(
+            1 for r in delivery_items if r.get("状态") in ("已撤出", "已退运"))
+    elif module == "sample_delivery_package":
+        delivery_items = store.rows("sample_delivery_item")
+        cross["receivable_pieces"] = sum(1 for r in delivery_items if r.get("可签收"))
+        cross["received_pieces"] = sum(1 for r in delivery_items if r.get("状态") == "已签收")
+        cross["returned_pieces"] = sum(
+            1 for r in delivery_items if r.get("状态") in ("已撤出", "已退运"))
+        cross["receipts"] = len(store.rows("sample_delivery_receipt"))
     elif module == "results_compile":
         transfer_rows = store.rows("data_transfer")
         completed = sum(1 for r in transfer_rows if r.get("status") == "已完成")

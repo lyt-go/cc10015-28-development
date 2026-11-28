@@ -80,6 +80,8 @@
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
     </footer>
+
+    <AnalysisReceivePanel v-if="meta.key === 'analysis_request'" />
   </section>
 </template>
 
@@ -87,6 +89,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { createEntry, downloadEntries, listEntries, moduleMeta, runAction as applyAction } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import AnalysisReceivePanel from '@/components/AnalysisReceivePanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)

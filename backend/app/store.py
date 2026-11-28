@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import threading
 import time
+from contextlib import contextmanager
 from typing import Any
 
 from app.seed import SEED_ROWS
@@ -40,8 +41,19 @@ class Store:
     def _get_lock(self, key: str) -> threading.Lock:
         with self._global_lock:
             if key not in self._locks:
-                self._locks[key] = threading.Lock()
+                # 领域动作存在嵌套调用（如签收内部再取箱单进度），使用可重入锁
+                self._locks[key] = threading.RLock()
             return self._locks[key]
+
+    @contextmanager
+    def locked(self, key: str):
+        """按业务键串行化，保证封包、出箱、签收等领域动作的原子性。"""
+        lock = self._get_lock(key)
+        lock.acquire()
+        try:
+            yield
+        finally:
+            lock.release()
 
     def module_names(self) -> list[str]:
         return sorted(self._tables)
